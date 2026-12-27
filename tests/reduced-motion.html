@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wishlist reduced-motion test</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    // Simulate the OS preference for JavaScript and keep test data in memory.
+    const originalMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = query => query.includes('prefers-reduced-motion')
+      ? { matches: true, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; } }
+      : originalMatchMedia(query);
+    const values = new Map();
+    Object.defineProperty(window, 'localStorage', { value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key),
+      clear: () => values.clear()
+    }});
+    await import('/src/main.jsx');
+  </script>
+</body>
+</html>

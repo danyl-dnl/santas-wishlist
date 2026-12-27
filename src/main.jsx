@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
+import { useEntrance } from './animation';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { categories, deeds, daysUntilChristmas, money, sampleGifts, selectGifts, validGift } from './data';
+import { deeds, daysUntilChristmas, money, sampleGifts, selectGifts, validGift } from './data';
 import { Icon } from './components/Icon';
 import { GiftForm } from './components/GiftForm';
 import { Filters, GiftList } from './components/GiftList';
@@ -40,12 +42,8 @@ function App() {
   const [filters, setFilters] = useState(defaultFilters);
   const [form, setForm] = useState(null);
   const [undo, setUndo] = useState(null);
-  const [removing, setRemoving] = useState([]);
-  const deletionTimers = useRef(new Map());
-  useEffect(() => {
-    const timers = deletionTimers.current;
-    return () => { timers.forEach(clearTimeout); timers.clear(); };
-  }, []);
+  const reduced = useReducedMotion();
+  const listEntrance = useEntrance();
   useEffect(() => {
     const timer = setInterval(() => setToday(new Date()), 30000);
     return () => clearInterval(timer);
@@ -68,17 +66,10 @@ function App() {
   }
   function removeGift(id) {
     const index = gifts.findIndex(g => g.id === id);
-    if (index < 0 || deletionTimers.current.has(id)) return;
-    const gift = gifts[index];
-    setRemoving(old => [...old, id]);
-    const timer = setTimeout(() => {
-      setUndo({ gift, index });
-      setGifts(old => old.filter(g => g.id !== id));
-      setRemoving(old => old.filter(item => item !== id));
-      deletionTimers.current.delete(id);
-      play();
-    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
-    deletionTimers.current.set(id, timer);
+    if (index < 0) return;
+    setUndo({ gift: gifts[index], index });
+    setGifts(old => old.filter(g => g.id !== id));
+    play();
   }
   function restore() {
     if (!undo) return;
@@ -90,7 +81,8 @@ function App() {
   }
   const days = daysUntilChristmas(today);
   return <div className="app">
-    <div className="snowfall" aria-hidden="true">{Array.from({length: 34}, (_, i) => <i key={i} style={{'--x': `${(i * 37 + 7) % 100}%`, '--delay': `${-(i * 1.7)}s`, '--duration': `${12 + i % 9}s`, '--size': `${2 + i % 3}px`}}/>)}</div>
+    {!reduced && <div className="snowfall" aria-hidden="true">{Array.from({length: 24}, (_, i) => <motion.i key={i} style={{left: `${(i * 37 + 7) % 100}%`, width: 2 + i % 3, height: 2 + i % 3}}
+      initial={{ y: -12 }} animate={{ y: '105vh', x: 32 }} transition={{ duration: 12 + i % 9, delay: -i * 1.7, repeat: Infinity, ease: 'linear' }}/>)}</div>}
     <header className="site-header">
       <div className="wrap header-inner">
         <div className="brand"><span className="brand-mark"><Icon name="gift" size={24}/></span><h1>Santa’s Wishlist</h1></div>
@@ -103,19 +95,20 @@ function App() {
     </header>
     <main className="wrap">
       <div className="workspace">
-        <section className="wishlist">
+        <motion.section className="wishlist" {...listEntrance}>
           <div className="list-heading"><div><h2>Your wishlist <span className="count">{gifts.length}</span></h2><p>Manage and organize your Christmas wishes.</p></div></div>
           <Filters filters={filters} onChange={setFilters}/>
-          {visible.length ? <GiftList gifts={visible} removing={removing} onStar={id => {setGifts(old => old.map(g => g.id === id ? {...g, starred: !g.starred} : g)); play();}} onEdit={setForm} onDelete={removeGift}/> :
+          <GiftList gifts={visible} onStar={id => {setGifts(old => old.map(g => g.id === id ? {...g, starred: !g.starred} : g)); play();}} onEdit={setForm} onDelete={removeGift}/>
+          {!visible.length &&
             <div className="empty-state">
-              <span className="empty-icon"><Icon name="gift" size={24}/></span>
+              <motion.span className="empty-icon" animate={reduced ? {} : { y: [0, -4, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}><Icon name="gift" size={24}/></motion.span>
               <h3>{gifts.length ? 'No matching gifts' : 'Your wishlist is empty'}</h3>
               <p>{gifts.length ? 'Try another search or clear your filters.' : 'Add a gift to start your wishlist.'}</p>
               {gifts.length ? <button className="secondary" onClick={() => setFilters(defaultFilters)}>Clear filters</button> :
                 <button className="secondary" onClick={() => {setGifts(sampleGifts()); setFilters(defaultFilters); play();}}>Load sample gifts</button>}
             </div>}
           <div className="list-summary"><span>{gifts.length} {gifts.length === 1 ? 'gift' : 'gifts'} on your list</span><strong>Total {money(total)}</strong></div>
-        </section>
+        </motion.section>
         <aside className="sidebar">
           <BudgetTracker budget={budget} total={total} onChange={setBudget}/>
           <NiceMeter checked={checked} onChange={v => setDaily({day: dayKey(today), checked: v})}/>
@@ -124,7 +117,7 @@ function App() {
       </div>
     </main>
     {form && <GiftForm key={form.id ?? 'new'} gift={form.id ? form : null} onSave={saveGift} onClose={() => setForm(null)}/>}
-    {undo && <div className="toast" role="status"><span>“{undo.gift.name}” deleted.</span><button onClick={restore}>Undo</button><button className="icon-button" aria-label="Dismiss notification" onClick={() => setUndo(null)}><Icon name="close" size={17}/></button></div>}
+    <AnimatePresence>{undo && <motion.div className="toast" role="status" initial={reduced ? false : {opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} exit={reduced ? {opacity: 0} : {opacity: 0, y: 8}} transition={{duration: reduced ? 0 : .2}}><span>“{undo.gift.name}” deleted.</span><button onClick={restore}>Undo</button><button className="icon-button" aria-label="Dismiss notification" onClick={() => setUndo(null)}><Icon name="close" size={17}/></button></motion.div>}</AnimatePresence>
   </div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<MotionConfig reducedMotion="user"><App/></MotionConfig>);
