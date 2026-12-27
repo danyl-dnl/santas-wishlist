@@ -3,9 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { categories, deeds, daysUntilChristmas, money, sampleGifts, selectGifts, validGift } from './data';
 import { Icon } from './components/Icon';
-import { Lights, NorthPoleScene } from './components/NorthPoleScene';
 import { GiftForm } from './components/GiftForm';
-import { EmptyArt, Filters, GiftList } from './components/GiftList';
+import { Filters, GiftList } from './components/GiftList';
 import { BudgetTracker, NiceMeter } from './components/Sidebar';
 import { SendToSanta } from './components/SendToSanta';
 import './styles.css';
@@ -92,30 +91,26 @@ function App() {
   const days = daysUntilChristmas(today);
   return <div className="app">
     <div className="snowfall" aria-hidden="true">{Array.from({length: 34}, (_, i) => <i key={i} style={{'--x': `${(i * 37 + 7) % 100}%`, '--delay': `${-(i * 1.7)}s`, '--duration': `${12 + i % 9}s`, '--size': `${2 + i % 3}px`}}/>)}</div>
-    <Lights/>
-    <header className="site-header wrap">
-      <div className="brand"><span className="brand-mark"><Icon name="star" size={25}/></span><div><strong>North Pole</strong><span>POST OFFICE</span></div></div>
-      <button className="sound-toggle" aria-pressed={sound} onClick={() => {if (!sound) chime(); setSound(!sound);}}><Icon name={sound ? 'volume' : 'mute'} size={18}/><span>Sound {sound ? 'on' : 'off'}</span></button>
+    <header className="site-header">
+      <div className="wrap header-inner">
+        <div className="brand"><span className="brand-mark"><Icon name="gift" size={24}/></span><h1>Santa’s Wishlist</h1></div>
+        <div className="header-actions">
+          <div className="countdown"><Icon name="calendar" size={18}/><span>{days === 0 ? 'Christmas is here!' : `${days} days to Christmas`}</span></div>
+          <button className="sound-toggle" aria-pressed={sound} onClick={() => {if (!sound) chime(); setSound(!sound);}}><Icon name={sound ? 'volume' : 'mute'} size={18}/><span>Sound {sound ? 'on' : 'off'}</span></button>
+          <button className="primary add-button" onClick={() => setForm({})}><Icon name="plus" size={19}/> Add gift</button>
+        </div>
+      </div>
     </header>
     <main className="wrap">
-      <section className="hero">
-        <NorthPoleScene/>
-        <div className="hero-content"><div className="eyebrow"><Icon name="sparkle" size={16}/> NORTH POLE POST OFFICE</div>
-          <h1>Santa’s Wishlist</h1><p>A cozy place to keep your Christmas wishes.</p>
-        </div>
-        <div className="countdown"><Icon name="calendar" size={19}/><span><strong>{days === 0 ? 'Christmas is here!' : `${days} days`}</strong>{days !== 0 && ' to Christmas'}</span></div>
-      </section>
       <div className="workspace">
         <section className="wishlist">
-          <div className="list-heading"><div><div className="overline">THE WISHBOOK</div><h2>Your wishlist <span className="count">{gifts.length}</span></h2></div>
-            <button className="primary add-button" onClick={() => setForm({})}><Icon name="plus" size={19}/> Add gift</button>
-          </div>
+          <div className="list-heading"><div><h2>Your wishlist <span className="count">{gifts.length}</span></h2><p>Manage and organize your Christmas wishes.</p></div></div>
           <Filters filters={filters} onChange={setFilters}/>
           {visible.length ? <GiftList gifts={visible} removing={removing} onStar={id => {setGifts(old => old.map(g => g.id === id ? {...g, starred: !g.starred} : g)); play();}} onEdit={setForm} onDelete={removeGift}/> :
             <div className="empty-state">
-              <EmptyArt/>
+              <span className="empty-icon"><Icon name="gift" size={24}/></span>
               <h3>{gifts.length ? 'No matching gifts' : 'Your wishlist is empty'}</h3>
-              <p>{gifts.length ? 'Try another search or clear your filters.' : 'Every great Christmas wish starts somewhere. Add a gift to begin your list.'}</p>
+              <p>{gifts.length ? 'Try another search or clear your filters.' : 'Add a gift to start your wishlist.'}</p>
               {gifts.length ? <button className="secondary" onClick={() => setFilters(defaultFilters)}>Clear filters</button> :
                 <button className="secondary" onClick={() => {setGifts(sampleGifts()); setFilters(defaultFilters); play();}}>Load sample gifts</button>}
             </div>}
@@ -128,7 +123,6 @@ function App() {
         </aside>
       </div>
     </main>
-    <footer className="wrap footer"><Icon name="star" size={15}/> Made with a little North Pole magic</footer>
     {form && <GiftForm key={form.id ?? 'new'} gift={form.id ? form : null} onSave={saveGift} onClose={() => setForm(null)}/>}
     {undo && <div className="toast" role="status"><span>“{undo.gift.name}” deleted.</span><button onClick={restore}>Undo</button><button className="icon-button" aria-label="Dismiss notification" onClick={() => setUndo(null)}><Icon name="close" size={17}/></button></div>}
   </div>;

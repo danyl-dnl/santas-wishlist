@@ -13,8 +13,9 @@ export function Filters({ filters, onChange }) {
 }
 export function GiftCard({ gift, onStar, onEdit, onDelete, removing }) {
   return <article className={'gift-card' + (removing ? ' removing' : '')}>
-    <div className="gift-card-icon"><Icon name="gift" size={23}/></div>
-    <div className="gift-info"><h3>{gift.name}</h3><div className="gift-meta"><span>{gift.category}</span><span className={'priority priority-' + gift.priority.toLowerCase()}>{gift.priority}</span>{gift.starred && <span className="wanted">Most Wanted</span>}</div></div>
+    <div className="gift-card-icon"><Icon name="gift" size={20}/></div>
+    <div className="gift-info"><h3>{gift.name}</h3><div className="gift-meta"><span>{gift.category}</span>{gift.starred && <span className="wanted"><Icon name="star" size={13}/> Most Wanted</span>}</div></div>
+    <span className="priority">{gift.priority}</span>
     <strong className="gift-price">{money(gift.price)}</strong>
     <div className="card-actions">
       <button disabled={removing} className={'icon-button ' + (gift.starred ? 'starred' : '')} aria-label={`${gift.starred ? 'Unstar' : 'Star'} ${gift.name}`} aria-pressed={gift.starred} onClick={() => onStar(gift.id)}><Icon name="star" size={18}/></button>
@@ -23,19 +24,9 @@ export function GiftCard({ gift, onStar, onEdit, onDelete, removing }) {
     </div>
   </article>;
 }
-export function EmptyArt() {
-  return <svg className="empty-art" viewBox="0 0 160 112" aria-hidden="true">
-    <ellipse cx="80" cy="99" rx="56" ry="8" fill="#ddd2bb"/>
-    <path d="M39 51 80 63 121 51v38L80 103 39 89Z" fill="#315b4b"/>
-    <path d="M80 63 121 51v38L80 103Z" fill="#234438"/>
-    <path d="M72 61 85 62v39l-5 2-8-3Z" fill="#d5ab62"/>
-    <path d="m34 43 45 12 47-12v12L80 68 34 55Z" fill="#426e59"/>
-    <path d="m34 43 45-13 47 13-46 14Z" fill="#65836b"/>
-    <path d="m71 33 13-3 14 4-16 5v18l-12-3V37Z" fill="#dfb76c"/>
-    <path d="M80 32C48 32 47 12 58 13c12 0 18 13 22 19Zm0 0c29 0 34-20 22-20-12 0-19 14-22 20Z" fill="none" stroke="#b58c49" strokeWidth="5" strokeLinecap="round"/>
-    <path d="m24 23 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm111 40 1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#c49c55"/>
-  </svg>;
-}
 export function GiftList({ gifts, removing = [], ...actions }) {
-  return <div className="gift-list">{gifts.map(g => <GiftCard key={g.id} gift={g} removing={removing.includes(g.id)} {...actions}/>)}</div>;
+  return <div className="gift-list">
+    <div className="list-columns" aria-hidden="true"><span>Gift</span><span>Priority</span><span>Price</span><span>Actions</span></div>
+    {gifts.map(g => <GiftCard key={g.id} gift={g} removing={removing.includes(g.id)} {...actions}/>)}
+  </div>;
 }

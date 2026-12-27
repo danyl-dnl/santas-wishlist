@@ -3,10 +3,10 @@ import { Modal } from './Modal';
 import { Icon } from './Icon';
 function Sleigh() {
   return <svg className="sleigh" viewBox="0 0 130 72" aria-hidden="true">
-    <path d="M25 30h53c8 0 13-4 16-13 4-11 17-10 22-3-12-5-16 1-20 13-5 16-13 24-27 24H39C27 51 19 43 17 31c3 5 6 6 8 6Z" fill="#913e4c" stroke="#e3b76e" strokeWidth="2"/>
-    <path d="M40 51l-4 10m34-10 5 10M17 61h72c13 0 20-5 23-14" fill="none" stroke="#b88c4e" strokeWidth="3" strokeLinecap="round"/>
-    <path d="M37 29c-5-8-2-17 8-20l-3-6 11 1-2 7c10 3 14 11 10 18Z" fill="#416b51" stroke="#d4ad68" strokeWidth="2"/>
-    <path d="m44 11 10 1" stroke="#d4ad68" strokeWidth="3"/>
+    <path d="M25 30h53c8 0 13-4 16-13 4-11 17-10 22-3-12-5-16 1-20 13-5 16-13 24-27 24H39C27 51 19 43 17 31c3 5 6 6 8 6Z" fill="#C62828" stroke="#9ca3af" strokeWidth="2"/>
+    <path d="M40 51l-4 10m34-10 5 10M17 61h72c13 0 20-5 23-14" fill="none" stroke="#6b7280" strokeWidth="3" strokeLinecap="round"/>
+    <path d="M37 29c-5-8-2-17 8-20l-3-6 11 1-2 7c10 3 14 11 10 18Z" fill="#e5e7eb" stroke="#9ca3af" strokeWidth="2"/>
+    <path d="m44 11 10 1" stroke="#9ca3af" strokeWidth="3"/>
   </svg>;
 }
 export function SendToSanta({ gifts, score }) {
@@ -29,9 +29,7 @@ export function SendToSanta({ gifts, score }) {
   }
   return <>
     <section className="send-card">
-      <div className="send-decoration" aria-hidden="true"><Icon name="sparkle" size={44}/></div>
-      <div className="send-kicker"><Icon name="mail" size={17}/> NORTH POLE POST</div>
-      <h2>Ready for Santa?</h2>
+      <div className="side-heading"><Icon name="mail"/><h2>Ready for Santa?</h2></div>
       <p>Seal your wishes and send them to the North Pole.</p>
       <button className="send-button" disabled={!gifts.length} onClick={() => {setName(''); setError(''); setStage('name');}}><Icon name="mail" size={18}/> Send to Santa</button>
       {!gifts.length && <small>Add a gift to send your list.</small>}

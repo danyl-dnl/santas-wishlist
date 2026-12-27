@@ -1,6 +1,6 @@
 # Santa’s Wishlist
 
-A cozy, browser-only Christmas wishbook built with React, Vite, JavaScript and plain CSS.
+A browser-only Christmas wishlist built with React, Vite, JavaScript and plain CSS.
 
 ## Setup
 
@@ -26,4 +26,4 @@ Open the local URL printed by Vite. For a production build, run `npm run build`,
 
 Gifts, budget, daily deeds and the sound preference are saved in the browser’s localStorage. Data stays in that browser and can be removed through its site-data settings. Sending to Santa is a local animation and letter, with no external delivery.
 
-The interface supports keyboard navigation, native modal dialogs and reduced motion. Fraunces and Nunito are loaded from Google Fonts when available, with system fallbacks for offline use.
+The interface supports keyboard navigation, native modal dialogs and reduced motion. Plus Jakarta Sans and Inter are loaded from Google Fonts when available, with system fallbacks for offline use. Icons use Lucide React.
