@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Modal } from './Modal';
 import { Icon } from './Icon';
 import { celebrate, useEntrance } from '../animation';
+import { downloadLetter } from '../letterImage';
 
 function Flight() {
   return <div className="flight" role="status">
@@ -32,6 +33,9 @@ export function SendToSanta({ gifts, score }) {
   const [stage, setStage] = useState('closed');
   const [name, setName] = useState('');
   const [letter, setLetter] = useState('');
+  const [snapshot, setSnapshot] = useState(null);
+  const [downloadStatus, setDownloadStatus] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const [characters, setCharacters] = useState(0);
   const [error, setError] = useState('');
   const skipRef = useRef(null);
@@ -64,10 +68,25 @@ export function SendToSanta({ gifts, score }) {
     e.preventDefault();
     if (!name.trim()) return setError('Please enter the child’s name.');
     if (!gifts.length) return;
-    setLetter(`Dear ${name.trim()},\n\nYour wishlist has arrived safely at the North Pole. I’ve noted your top wish, ${gifts[0].name}, and your nice meter score of ${Math.round(score)}/100.\n\nKeep spreading kindness!\n\nWith warm wishes,\nSanta Claus`);
+    const reply = `Dear ${name.trim()},\n\nYour wishlist has arrived safely at the North Pole. I’ve noted your top wish, ${gifts[0].name}, and your nice meter score of ${Math.round(score)}/100.\n\nKeep spreading kindness!\n\nWith warm wishes,\nSanta Claus`;
+    setLetter(reply);
+    setSnapshot({ name: name.trim(), gifts: gifts.map(gift => ({ ...gift })), score, letter: reply });
+    setDownloadStatus('');
     setCharacters(0); setError(''); setStage(reduced ? 'letter' : 'flying');
   }
   function skip() { setCharacters(letter.length); setStage('letter'); }
+  async function saveLetter() {
+    if (!snapshot || downloading) return;
+    setDownloading(true); setDownloadStatus('');
+    try {
+      await downloadLetter(snapshot);
+      setDownloadStatus('PNG download started.');
+    } catch {
+      setDownloadStatus('Could not download the letter. Please try again.');
+    } finally {
+      setDownloading(false);
+    }
+  }
   return <>
     <motion.section className="send-card" {...entrance}>
       <div className="side-heading"><Icon name="mail"/><h2>Ready for Santa?</h2></div>
@@ -89,8 +108,10 @@ export function SendToSanta({ gifts, score }) {
             <p className="sr-only">{letter}</p>
           </div>
         </div>}
+        {stage === 'letter' && downloadStatus && <p className="download-status" role="status">{downloadStatus}</p>}
         <div className="modal-actions">{stage === 'letter'
-          ? <button ref={doneRef} className="primary" onClick={() => setStage('closed')}>Lovely, thank you</button>
+          ? <><button className="secondary" onClick={saveLetter} disabled={downloading}><Icon name="download" size={17}/>{downloading ? 'Preparing PNG…' : 'Download letter'}</button>
+            <button ref={doneRef} className="primary" onClick={() => setStage('closed')}>Lovely, thank you</button></>
           : <button ref={skipRef} className="secondary" onClick={skip}>Skip</button>}</div>
       </>}
     </Modal>}
